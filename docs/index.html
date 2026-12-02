@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canyon Church Featured Events</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: transparent;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222222;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.event-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+}
+
+.event-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+
+.event-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  line-height: 1.4;
+}
+
+.event-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: #315f78;
+}
+
+.status {
+  text-align: center;
+  padding: 24px;
+  color: #666666;
+  font-size: 15px;
+}
+
+@media (max-width: 800px) {
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 500px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="events" class="events-grid"></div>
+<div id="status" class="status" role="status">
+  Loading upcoming events...
+</div>
+
+<script>
+async function loadEvents() {
+  const grid = document.getElementById("events");
+  const status = document.getElementById("status");
+
+  try {
+    const response = await fetch(
+      "./events.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to load events");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.events)) {
+      throw new Error("Invalid event data");
+    }
+
+    const events = data.events.filter(
+      event => event.featured === true
+    );
+
+    grid.replaceChildren();
+
+    if (events.length === 0) {
+      status.textContent =
+        "Check back soon for upcoming special events!";
+      return;
+    }
+
+    status.textContent = "";
+
+    events.forEach(event => {
+      const url = new URL(event.url);
+      const imageUrl = new URL(event.image);
+
+      if (
+        url.origin !==
+          "https://sunsetcanyon.churchcenter.com" ||
+        !url.pathname.startsWith(
+          "/registrations/events/"
+        ) ||
+        imageUrl.protocol !== "https:"
+      ) return;
+
+      const card = document.createElement("a");
+      card.className = "event-card";
+      card.href = url.href;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      const image = document.createElement("img");
+      image.className = "event-image";
+      image.src = imageUrl.href;
+      image.alt = event.title;
+      image.loading = "lazy";
+
+      const title = document.createElement("div");
+      title.className = "event-title";
+      title.textContent = event.title;
+
+      const link = document.createElement("div");
+      link.className = "event-link";
+      link.textContent = "Learn More & Register →";
+
+      card.append(image, title, link);
+      grid.appendChild(card);
+    });
+
+  } catch (error) {
+    grid.replaceChildren();
+    status.textContent =
+      "Events are temporarily unavailable.";
+
+    const link = document.createElement("a");
+    link.href =
+      "https://sunsetcanyon.churchcenter.com/registrations/events";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = " View all events on Church Center.";
+    status.appendChild(link);
+
+    console.error(error);
+  }
+}
+
+loadEvents();
+</script>
+
+</body>
+</html>
