@@ -214,5 +214,24 @@ async function loadEvents() {
 loadEvents();
 </script>
 
+
+<script>
+function sendHeight() {
+  const height = document.body.offsetHeight;
+
+  window.parent.postMessage({
+    type: "canyon-events-resize",
+    height: height + 16
+  }, "*");
+}
+
+const observer = new ResizeObserver(sendHeight);
+observer.observe(document.body);
+
+window.addEventListener("load", sendHeight);
+window.addEventListener("resize", sendHeight);
+</script>
+
 </body>
 </html>
+
