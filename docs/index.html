@@ -20,8 +20,10 @@ body {
 }
 
 .events-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
@@ -29,6 +31,9 @@ body {
 
 .event-card {
   display: block;
+  flex: 0 0 calc((100% - 48px) / 3);
+  min-width: 0;
+  text-align: center;
   text-decoration: none;
   color: inherit;
   transition: transform 0.2s ease;
@@ -49,7 +54,14 @@ body {
 .event-title {
   font-size: 18px;
   font-weight: 600;
-  margin: 12px 0 8px;
+  margin: 12px 0 6px;
+  line-height: 1.4;
+}
+
+.event-date {
+  font-size: 15px;
+  color: #666666;
+  margin-bottom: 10px;
   line-height: 1.4;
 }
 
@@ -57,6 +69,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   color: #315f78;
+  margin-top: 8px;
 }
 
 .status {
@@ -66,17 +79,27 @@ body {
   font-size: 15px;
 }
 
+.status:empty {
+  display: none;
+}
+
 @media (max-width: 800px) {
   .events-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+  }
+
+  .event-card {
+    flex-basis: calc((100% - 18px) / 2);
   }
 }
 
 @media (max-width: 500px) {
   .events-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 28px;
+  }
+
+  .event-card {
+    flex-basis: 100%;
   }
 }
 </style>
@@ -153,11 +176,21 @@ async function loadEvents() {
       title.className = "event-title";
       title.textContent = event.title;
 
+      const date = document.createElement("div");
+      date.className = "event-date";
+      date.textContent = event.date || "";
+
       const link = document.createElement("div");
       link.className = "event-link";
       link.textContent = "Learn More & Register →";
 
-      card.append(image, title, link);
+      card.append(image, title);
+
+      if (event.date) {
+        card.appendChild(date);
+      }
+
+      card.appendChild(link);
       grid.appendChild(card);
     });
 
