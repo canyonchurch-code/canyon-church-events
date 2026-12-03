@@ -32,9 +32,16 @@ if (!cards.length) {
 cards.each((_, article) => {
   const card = $(article);
 
-  const featured = card.find(".badge").toArray().some(
-    badge => $(badge).text().trim().toLowerCase() === "featured"
+ 
+  const featured = card.find("div, span").toArray().some(
+    element => $(element).text().trim().toLowerCase() === "featured"
   );
+
+  console.log(
+    "Event:", card.text().trim(),
+    "| Featured:", featured
+  );
+
 
   if (!featured) return;
 
