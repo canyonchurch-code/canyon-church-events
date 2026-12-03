@@ -33,9 +33,13 @@ cards.each((_, article) => {
   const card = $(article);
 
  
-  const featured = card.find("div, span").toArray().some(
+ 
+  card.find("style, script").remove();
+
+  const featured = card.find("*").toArray().some(
     element => $(element).text().trim().toLowerCase() === "featured"
   );
+
 
   console.log(
     "Event:", card.text().trim(),
