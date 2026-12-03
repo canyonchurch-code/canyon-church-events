@@ -32,20 +32,16 @@ if (!cards.length) {
 cards.each((_, article) => {
   const card = $(article);
 
- 
- 
   card.find("style, script").remove();
 
   const featured = card.find("*").toArray().some(
     element => $(element).text().trim().toLowerCase() === "featured"
   );
 
-
   console.log(
     "Event:", card.text().trim(),
     "| Featured:", featured
   );
-
 
   if (!featured) return;
 
@@ -83,18 +79,6 @@ cards.each((_, article) => {
     if (!image.startsWith("https://")) image = "";
   }
 
-  const title =
-    card.find("h1,h2,h3,h4,h5,h6").first().text().trim() ||
-    img.attr("alt")?.trim() ||
-    link.text().replace(/Featured\s*$/, "").trim();
-
-  if (!title || !image) {
-    throw new Error(
-      `Missing title or artwork for featured event: ${url}`
-    );
-  }
-
-  
   const datePattern =
     /\b\d{1,2}(?:\s+[A-Za-z]+)?(?:\s+\d{4})?\s*[-–—]\s*\d{1,2}\s+[A-Za-z]+\s+\d{4}\b|\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/i;
 
@@ -106,6 +90,20 @@ cards.each((_, article) => {
     })
     .sort((a, b) => b.length - a.length)[0] || "";
 
+  const title =
+    card.find("h1,h2,h3,h4,h5,h6").first().text().trim() ||
+    img.attr("alt")?.trim() ||
+    link.text()
+      .replace(/Featured\s*$/, "")
+      .replace(datePattern, "")
+      .trim();
+
+  if (!title || !image) {
+    throw new Error(
+      `Missing title or artwork for featured event: ${url}`
+    );
+  }
+
   events.push({
     title,
     date,
@@ -113,7 +111,7 @@ cards.each((_, article) => {
     url,
     featured: true
   });
-
+});
 
 await fs.mkdir("docs", { recursive: true });
 
@@ -130,5 +128,5 @@ console.log(`Published ${events.length} featured events.`);
 
 events.forEach(event => {
   console.log(`Featured: ${event.title}`);
+  console.log(`Date: ${event.date}`);
 });
-
