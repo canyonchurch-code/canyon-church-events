@@ -94,13 +94,26 @@ cards.each((_, article) => {
     );
   }
 
+  
+  const datePattern =
+    /\b\d{1,2}(?:\s+[A-Za-z]+)?(?:\s+\d{4})?\s*[-–—]\s*\d{1,2}\s+[A-Za-z]+\s+\d{4}\b|\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/i;
+
+  const date = card.find("*").toArray()
+    .map(element => $(element).text().trim())
+    .filter(value => {
+      const match = value.match(datePattern);
+      return match && match[0] === value;
+    })
+    .sort((a, b) => b.length - a.length)[0] || "";
+
   events.push({
     title,
+    date,
     image,
     url,
     featured: true
   });
-});
+
 
 await fs.mkdir("docs", { recursive: true });
 
